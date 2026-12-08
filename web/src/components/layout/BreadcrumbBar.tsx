@@ -30,6 +30,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   "servers": "general:MCP Servers",
   "server-store": "general:MCP Store",
   "entries": "general:Entries",
+  "announcements": "general:Announcements",
   "sites": "general:Sites",
   "rules": "general:Rules",
   "roles": "general:Roles",

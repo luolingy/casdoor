@@ -289,6 +289,13 @@ func InitAPI() {
 	web.Router("/api/add-entry", &controllers.ApiController{}, "POST:AddEntry")
 	web.Router("/api/delete-entry", &controllers.ApiController{}, "POST:DeleteEntry")
 
+	web.Router("/api/get-announcements", &controllers.ApiController{}, "GET:GetAnnouncements")
+	web.Router("/api/get-announcement", &controllers.ApiController{}, "GET:GetAnnouncement")
+	web.Router("/api/get-active-announcements", &controllers.ApiController{}, "GET:GetActiveAnnouncements")
+	web.Router("/api/update-announcement", &controllers.ApiController{}, "POST:UpdateAnnouncement")
+	web.Router("/api/add-announcement", &controllers.ApiController{}, "POST:AddAnnouncement")
+	web.Router("/api/delete-announcement", &controllers.ApiController{}, "POST:DeleteAnnouncement")
+
 	web.Router("/api/v1/traces", &controllers.ApiController{}, "POST:AddOtlpTrace")
 	web.Router("/api/v1/metrics", &controllers.ApiController{}, "POST:AddOtlpMetrics")
 	web.Router("/api/v1/logs", &controllers.ApiController{}, "POST:AddOtlpLogs")

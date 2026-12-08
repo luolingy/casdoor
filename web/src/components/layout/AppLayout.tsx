@@ -3,6 +3,7 @@ import * as Cookie from "cookie";
 import {Outlet} from "react-router-dom";
 import {SidebarInset, SidebarProvider} from "@/components/ui/sidebar";
 import {EnableMfaNotification} from "@/components/auth/EnableMfaNotification";
+import {AnnouncementBanner} from "@/components/announcement/AnnouncementBanner";
 import {LicenseBanner} from "@/components/common/EditionNotice";
 import {DelegatedAdminBanner} from "@/ee/components/common/DelegatedAdminBanner";
 import {CommandPalette, useCommandPalette} from "@/components/common/CommandPalette";
@@ -94,6 +95,8 @@ export function AppLayout() {
           <Header onOpenPalette={() => palette.setOpen(true)} />
           <LicenseBanner />
           <DelegatedAdminBanner />
+          {/* the site-wide announcements, the global ones and the signed-in organization's own */}
+          <AnnouncementBanner organization={account?.organization?.name} />
           <main className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
             <div className="mx-auto w-full max-w-[1600px] p-4 md:p-6">
               {/* keeps a lazy page's suspension from tearing down the console chrome */}

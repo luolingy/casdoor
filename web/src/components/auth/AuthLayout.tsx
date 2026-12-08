@@ -10,6 +10,7 @@ import {ThemeShowcaseBar} from "@/components/common/ThemeShowcaseBar";
 import {CloudLoginLink, showCloudLoginLink} from "@/components/common/CloudPromo";
 import {EditionSwitcher} from "@/components/common/EditionPreview";
 import {CustomHtml, CustomStyle} from "@/components/common/CustomHtml";
+import {AnnouncementBanner} from "@/components/announcement/AnnouncementBanner";
 import {Loading} from "@/components/common/Loading";
 import {getSafeHtml, isTrustedApplication} from "@/lib/custom-html";
 import {
@@ -313,6 +314,13 @@ export function AuthLayout({
         )}
         {themeLocked ? null : <ThemeToggle className="rounded-full text-muted-foreground hover:text-foreground" />}
       </div>
+
+      {/* the announcements of the site, above the card so that a visitor reads them before signing in */}
+      {preview ? null : (
+        <div className="mx-auto w-full max-w-3xl px-4">
+          <AnnouncementBanner organization={application?.organization} rounded />
+        </div>
+      )}
 
       <div
         className={cn(

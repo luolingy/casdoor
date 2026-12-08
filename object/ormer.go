@@ -609,6 +609,11 @@ func (a *Ormer) createTable() {
 		panic(err)
 	}
 
+	err = a.sync(new(Announcement))
+	if err != nil {
+		panic(err)
+	}
+
 	for _, table := range editionTables {
 		err = a.sync(table)
 		if err != nil {

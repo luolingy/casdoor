@@ -195,6 +195,7 @@ export function getNavGroups(account: Account | null | undefined): NavGroup[] {
     );
   }
   adminItems.push(
+    {key: "/announcements", label: i18next.t("general:Announcements")},
     {key: "/forms", label: i18next.t("general:Forms")},
     {key: "/syncers", label: i18next.t("general:Syncers")},
     {key: "/migrations", label: i18next.t("general:Migrations")},

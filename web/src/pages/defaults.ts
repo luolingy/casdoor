@@ -226,6 +226,17 @@ export function newEntry(account: Account) {
   };
 }
 
+export function newAnnouncement(account: Account) {
+  return {
+    owner: Setting.getRequestOrganization(account),
+    name: Setting.getRandomName(),
+    createdTime: now(),
+    displayName: "",
+    content: "",
+    enabled: true,
+  };
+}
+
 export function newForm(account: Account) {
   const randomName = Setting.getRandomName();
   return {
