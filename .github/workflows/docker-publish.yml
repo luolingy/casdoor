@@ -1,0 +1,127 @@
+name: Publish Docker image
+
+# Builds the Casdoor image on GitHub's runners and pushes it to Docker Hub.
+#
+# Requires two repository secrets (Settings > Secrets and variables > Actions):
+#   DOCKERHUB_USERNAME  Docker Hub account name, also used as the image namespace
+#   DOCKERHUB_TOKEN     Docker Hub access token with Read & Write scope
+#
+# Optionally set a repository variable DOCKERHUB_REPO to override the image name
+# (defaults to "casdoor"), e.g. DOCKERHUB_REPO=casdoor-custom.
+
+on:
+  push:
+    branches:
+      - master
+      - "feature/**"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to build (branch, tag or SHA). Empty means the ref this workflow runs on.
+        required: false
+        default: ""
+      platforms:
+        description: Target platforms
+        required: false
+        default: linux/amd64
+      target:
+        description: Dockerfile target stage
+        required: false
+        default: STANDARD
+      push:
+        description: Push the image to Docker Hub
+        required: false
+        type: boolean
+        default: true
+
+env:
+  IMAGE_NAME: ${{ vars.DOCKERHUB_REPO || 'casdoor' }}
+
+jobs:
+  docker:
+    name: Build and push
+    runs-on: ubuntu-latest
+    # A cold build compiles the frontend and two Go binaries; anything near this
+    # is hung rather than slow.
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The image stamps its version by walking the git history, so it needs
+          # the full history and the tags, not the default shallow clone.
+          ref: ${{ github.event.inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      # The frontend stage alone wants several GB; the default runner disk is tight.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Tags: latest, the short commit SHA, and <date>-<sha>. A vX.Y.Z tag also
+      # gets X.Y.Z and vX.Y.Z.
+      - name: Resolve image tags
+        id: meta
+        run: |
+          if [ -z "${{ secrets.DOCKERHUB_USERNAME }}" ]; then
+            echo "::error::DOCKERHUB_USERNAME is not set. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          image="${{ secrets.DOCKERHUB_USERNAME }}/${IMAGE_NAME}"
+          short=$(git rev-parse --short=7 HEAD)
+          date=$(git log -1 --format=%ad --date=format:%Y%m%d)
+          tags="${image}:latest,${image}:${short},${image}:${date}-${short}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            tags="${tags},${image}:${version},${image}:v${version}"
+          fi
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+          echo "Building ${image} from $(git rev-parse --short=7 HEAD) on ${GITHUB_REF_NAME}"
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' || inputs.push
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ github.event.inputs.target || 'STANDARD' }}
+          platforms: ${{ github.event.inputs.platforms || 'linux/amd64' }}
+          push: ${{ github.event_name == 'push' || inputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          # Layer cache lives in the Actions cache, so a rebuild after a code-only
+          # change reuses the yarn install and go mod download layers.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Summary
+        run: |
+          {
+            echo "### Image pushed"
+            echo ""
+            echo "- Repository: \`${{ steps.meta.outputs.image }}\`"
+            echo "- Tags: \`${{ steps.meta.outputs.tags }}\`"
+            echo "- Digest: \`${{ steps.build.outputs.digest || 'not pushed' }}\`"
+            echo "- Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
