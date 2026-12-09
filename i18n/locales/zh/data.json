@@ -422,6 +422,8 @@
     "The new password must be different from your last %d passwords": "新密码不能与最近 %d 次使用过的密码相同",
     "The return URL must be on this site": "返回地址必须在本站",
     "User is already verified": "用户已验证",
+    "You are already a developer": "你已经是开发者",
+    "Your request is waiting for the admin to approve it": "你的申请正在等待管理员审批",
     "the user's owner and name should not be empty": "用户的组织和名称不能为空"
   },
   "util": {

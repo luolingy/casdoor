@@ -67,7 +67,12 @@ p, *, *, GET, /api/get-captcha-status, *, *
 p, *, *, *, /api/login/oauth, *, *
 p, *, *, *, /api/oauth/register, *, *
 p, *, *, GET, /api/get-application, *, *
+p, *, *, GET, /api/get-applications, *, *
 p, *, *, GET, /api/get-organization-applications, *, *
+p, *, *, POST, /api/add-application, *, *
+p, *, *, POST, /api/update-application, *, *
+p, *, *, POST, /api/delete-application, *, *
+p, *, *, POST, /api/request-developer, *, *
 p, *, *, GET, /api/get-user, *, *
 p, *, *, GET, /api/get-user-application, *, *
 p, *, *, POST, /api/upload-users, *, *

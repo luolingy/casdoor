@@ -58,6 +58,17 @@ export function updateUser(owner, name, user, columns: string[] = []) {
   }).then(res => res.json());
 }
 
+// asks the admin of the user's organization to grant the developer role
+export function requestDeveloper() {
+  return fetch(`${Setting.ServerUrl}/api/request-developer`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Accept-Language": Setting.getAcceptLanguage(),
+    },
+  }).then(res => res.json());
+}
+
 export function addUser(user) {
   const newUser = Setting.deepCopy(user);
   return fetch(`${Setting.ServerUrl}/api/add-user`, {

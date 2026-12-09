@@ -113,6 +113,10 @@ func (item *ScopeItem) UnmarshalJSON(data []byte) error {
 type Application struct {
 	Owner       string `xorm:"varchar(100) notnull pk" json:"owner"`
 	Name        string `xorm:"varchar(100) notnull pk" json:"name"`
+	// CreatedBy is the "organization/username" of the developer who created the
+	// application, "" for one an admin created. It is what keeps a developer to the
+	// applications they own, since every developer of an organization shares it.
+	CreatedBy string `xorm:"varchar(100)" json:"createdBy"`
 	CreatedTime string `xorm:"varchar(100)" json:"createdTime"`
 
 	DisplayName                  string          `xorm:"varchar(100)" json:"displayName"`

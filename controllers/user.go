@@ -569,6 +569,39 @@ func (c *ApiController) AddUser() {
 	c.ServeJSON()
 }
 
+// RequestDeveloper
+// @Title RequestDeveloper
+// @Tag User API
+// @Description ask the admin of the user's organization to make the user a developer
+// @Success 200 {object} controllers.Response The Response object
+// @router /request-developer [post]
+func (c *ApiController) RequestDeveloper() {
+	user := c.GetCurrentUser()
+	if user == nil {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
+		return
+	}
+
+	if user.IsDeveloper {
+		c.ResponseError(c.T("user:You are already a developer"))
+		return
+	}
+
+	if user.DeveloperRequest == "Pending" {
+		c.ResponseError(c.T("user:Your request is waiting for the admin to approve it"))
+		return
+	}
+
+	user.DeveloperRequest = "Pending"
+	_, err := object.UpdateUser(user.GetId(), user, []string{"developer_request"}, false)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	c.ResponseOk()
+}
+
 // DeleteUser
 // @Title DeleteUser
 // @Tag User API

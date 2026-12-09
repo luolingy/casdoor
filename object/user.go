@@ -110,6 +110,11 @@ type User struct {
 	IsDefaultAvatar      bool       `json:"isDefaultAvatar"`
 	IsOnline             bool       `json:"isOnline"`
 	IsAdmin              bool       `json:"isAdmin"`
+	// IsDeveloper lets a user create applications in their own organization. An
+	// organization admin grants it after the user asks for it through
+	// /api/request-developer, which leaves DeveloperRequest at "Pending" until then.
+	IsDeveloper      bool   `json:"isDeveloper"`
+	DeveloperRequest string `xorm:"varchar(100)" json:"developerRequest"`
 	IsForbidden          bool       `json:"isForbidden"`
 	IsDeleted            bool       `json:"isDeleted"`
 	PendingApproval      bool       `json:"pendingApproval"`
@@ -953,7 +958,7 @@ func GetDefaultUserUpdateColumns(isAdmin bool) []string {
 	columns := append([]string{}, userSelfColumns...)
 	if isAdmin {
 		columns = append(columns, "name", "id", "email", "phone", "country_code", "type", "balance", "balance_credit", "balance_currency", "mfa_items", "register_type", "register_source",
-			"is_admin", "is_forbidden", "is_deleted", "uid_number", "email_verified", "is_verified")
+			"is_admin", "is_developer", "is_forbidden", "is_deleted", "uid_number", "email_verified", "is_verified")
 		columns = append(columns, userProviderColumns...)
 	}
 	return columns
@@ -1032,6 +1037,12 @@ func UpdateUser(id string, user *User, columns []string, isAdmin bool) (bool, er
 
 	if len(columns) == 0 {
 		columns = GetDefaultUserUpdateColumns(isAdmin)
+	}
+
+	// granting the developer role answers the request the user made for it
+	if user.IsDeveloper && util.InSlice(columns, "is_developer") {
+		user.DeveloperRequest = ""
+		columns = append(columns, "developer_request")
 	}
 
 	// turning off "Is forbidden" approves a user who signed up through an application that needs approval

@@ -104,6 +104,7 @@ func InitAPI() {
 	web.Router("/api/export-own-data", &eecontrollers.ApiController{}, "GET:ExportOwnData")
 	web.Router("/api/delete-own-account", &eecontrollers.ApiController{}, "POST:DeleteOwnAccount")
 	web.Router("/api/update-user", &controllers.ApiController{}, "POST:UpdateUser")
+	web.Router("/api/request-developer", &controllers.ApiController{}, "POST:RequestDeveloper")
 	web.Router("/api/add-user", &controllers.ApiController{}, "POST:AddUser")
 	web.Router("/api/delete-user", &controllers.ApiController{}, "POST:DeleteUser")
 	web.Router("/api/upload-users", &controllers.ApiController{}, "POST:UploadUsers")

@@ -151,6 +151,17 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     }
   };
 
+  // asks the admin of the user's organization to grant the developer role
+  const requestDeveloper = async() => {
+    const res: any = await UserBackend.requestDeveloper();
+    if (res.status === "ok") {
+      updateFields({developerRequest: "Pending"});
+      Setting.showMessage("success", i18next.t("user:Your request has been sent to the admin"));
+    } else {
+      Setting.showMessage("error", res.msg);
+    }
+  };
+
   React.useEffect(() => {
     setMfaItems(user?.multiFactorAuths ?? []);
   }, [user]);
@@ -1365,6 +1376,49 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
           <AlertDescription>
             {i18next.t(
               "user:Your password must be updated before you can continue to use your account, please click the \"Modify password...\" button below",
+            )}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {/* a developer creates applications in their own organization, the role is granted by
+          the organization admin after the user asks for it */}
+      {mode !== "add" && (isAdmin || isSelf) ? (
+        <Alert className="mb-4">
+          <AlertTitle className="flex items-center gap-2">
+            {i18next.t("user:Developer")}
+            {user.isDeveloper ? <Badge variant="secondary">{i18next.t("user:Approved")}</Badge> : null}
+            {!user.isDeveloper && user.developerRequest === "Pending" ? (
+              <Badge variant="outline">{i18next.t("user:Waiting for approval")}</Badge>
+            ) : null}
+          </AlertTitle>
+          <AlertDescription>
+            {isAdmin ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <Switch
+                  checked={!!user.isDeveloper}
+                  onCheckedChange={(v) => updateField("isDeveloper", v)}
+                />
+                <span className="text-sm">
+                  {i18next.t(
+                    user.isDeveloper
+                      ? "user:This user can create applications in this organization"
+                      : "user:Turn it on to let this user create applications in this organization",
+                  )}
+                </span>
+              </div>
+            ) : user.isDeveloper ? (
+              <span className="text-sm">{i18next.t("user:You can create applications in this organization")}</span>
+            ) : user.developerRequest === "Pending" ? (
+              <span className="text-sm">{i18next.t("user:Your request is waiting for the admin to approve it")}</span>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm">
+                  {i18next.t("user:A developer can create applications in this organization")}
+                </span>
+                <Button size="sm" onClick={requestDeveloper}>
+                  {i18next.t("user:Request to become a developer")}
+                </Button>
+              </div>
             )}
           </AlertDescription>
         </Alert>

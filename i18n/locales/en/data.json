@@ -422,6 +422,8 @@
     "The new password must be different from your last %d passwords": "The new password must be different from your last %d passwords",
     "The return URL must be on this site": "The return URL must be on this site",
     "User is already verified": "User is already verified",
+    "You are already a developer": "You are already a developer",
+    "Your request is waiting for the admin to approve it": "Your request is waiting for the admin to approve it",
     "the user's owner and name should not be empty": "the user's owner and name should not be empty"
   },
   "util": {

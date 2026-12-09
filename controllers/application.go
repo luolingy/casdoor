@@ -47,6 +47,14 @@ func (c *ApiController) GetApplications() {
 	sortField := c.Ctx.Input.Query("sortField")
 	sortOrder := c.Ctx.Input.Query("sortOrder")
 	organization := c.Ctx.Input.Query("organization")
+	// a developer shares the organization with the other developers but only sees the
+	// applications they created, an admin of the organization sees all of them
+	isGlobalAdmin, sessionUser := c.isGlobalAdmin()
+	if sessionUser == nil && !isGlobalAdmin {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
+		return
+	}
+	ownOnly := !isGlobalAdmin && !sessionUser.IsAdmin
 	var err error
 	if limit == "" || page == "" {
 		var applications []*object.Application
@@ -59,7 +67,35 @@ func (c *ApiController) GetApplications() {
 			c.ResponseError(err.Error())
 			return
 		}
+		if ownOnly {
+			applications = filterApplicationsCreatedBy(applications, userId)
+		}
 		c.ResponseOk(object.GetMaskedApplications(applications, userId))
+	} else if ownOnly {
+		// the applications of a developer are few, so they are filtered and paged in memory
+		limit := util.ParseInt(limit)
+		var applications []*object.Application
+		if organization == "" {
+			applications, err = object.GetApplications(owner)
+		} else {
+			applications, err = object.GetOrganizationApplications(owner, organization)
+		}
+		if err != nil {
+			c.ResponseError(err.Error())
+			return
+		}
+
+		applications = filterApplicationsCreatedBy(applications, userId)
+		paginator := pagination.NewPaginator(c.Ctx.Request, limit, int64(len(applications)))
+		start, end := paginator.Offset(), paginator.Offset()+limit
+		if start > len(applications) {
+			start = len(applications)
+		}
+		if end > len(applications) {
+			end = len(applications)
+		}
+
+		c.ResponseOk(object.GetMaskedApplications(applications[start:end], userId), paginator.Nums())
 	} else {
 		limit := util.ParseInt(limit)
 		var count int64
@@ -88,6 +124,55 @@ func (c *ApiController) GetApplications() {
 		applications := object.GetMaskedApplications(application, userId)
 		c.ResponseOk(applications, paginator.Nums())
 	}
+}
+
+// filterApplicationsCreatedBy keeps the applications a developer created. An application
+// an admin created has no CreatedBy and belongs to the organization, not to a developer.
+func filterApplicationsCreatedBy(applications []*object.Application, userId string) []*object.Application {
+	result := []*object.Application{}
+	for _, application := range applications {
+		if application.CreatedBy == userId {
+			result = append(result, application)
+		}
+	}
+	return result
+}
+
+// requireApplicationWrite returns the stored application when the signed-in user may change
+// it: a global admin any, an organization admin the ones of their organization, a developer
+// the ones they created. The caller pins the fields a request may not move, such as the
+// organization and the developer that owns it.
+func (c *ApiController) requireApplicationWrite(id string) (*object.Application, bool) {
+	isGlobalAdmin, user := c.isGlobalAdmin()
+	if user == nil && !isGlobalAdmin {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
+		return nil, false
+	}
+
+	application, err := object.GetApplication(id)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return nil, false
+	}
+	if application == nil {
+		c.ResponseError(fmt.Sprintf(c.T("general:The application: %s does not exist"), id))
+		return nil, false
+	}
+
+	if isGlobalAdmin {
+		return application, true
+	}
+	// an organization admin only administers the applications of their own organization,
+	// the policy that lets a developer through this API names no object owner
+	if user.IsAdmin && user.Owner == application.Organization {
+		return application, true
+	}
+	if application.CreatedBy != util.GetId(user.Owner, user.Name) {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
+		return nil, false
+	}
+
+	return application, true
 }
 
 // GetApplication
@@ -266,6 +351,17 @@ func (c *ApiController) UpdateApplication() {
 		return
 	}
 
+	stored, ok := c.requireApplicationWrite(id)
+	if !ok {
+		return
+	}
+
+	// a request may not move an application to another organization or hand it to
+	// another developer, those two decide who may read and change it afterwards
+	application.Owner = stored.Owner
+	application.Organization = stored.Organization
+	application.CreatedBy = stored.CreatedBy
+
 	if err = object.CheckIpWhitelist(application.IpWhitelist, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return
@@ -314,19 +410,24 @@ func (c *ApiController) AddApplication() {
 		return
 	}
 
+	// an organization admin creates applications for the whole organization, a developer
+	// only for themselves, and everyone else not at all
+	isGlobalAdmin, user := c.isGlobalAdmin()
+	if !isGlobalAdmin && (user == nil || !user.IsDeveloper) {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
+		return
+	}
+
 	if !c.requireOrganizationPermission(application.Organization) {
 		return
 	}
 
-	count, err := object.GetApplicationCount("", "", "")
-	if err != nil {
-		c.ResponseError(err.Error())
-		return
-	}
-
-	if err := checkQuotaForApplication(int(count)); err != nil {
-		c.ResponseError(err.Error())
-		return
+	// the applications of a developer are theirs alone, the ones of an admin belong to
+	// the organization
+	if !isGlobalAdmin && !user.IsAdmin {
+		application.CreatedBy = util.GetId(user.Owner, user.Name)
+	} else {
+		application.CreatedBy = ""
 	}
 
 	if err = object.CheckIpWhitelist(application.IpWhitelist, c.GetAcceptLanguage()); err != nil {
@@ -388,6 +489,10 @@ func (c *ApiController) DeleteApplication() {
 	err := json.Unmarshal(c.Ctx.Input.RequestBody, &application)
 	if err != nil {
 		c.ResponseError(err.Error())
+		return
+	}
+
+	if _, ok := c.requireApplicationWrite(util.GetId(application.Owner, application.Name)); !ok {
 		return
 	}
 
