@@ -162,14 +162,14 @@ export function ProviderButtons({application, method, rule, onBeforeClick, onPro
   }
 
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="provider-grid flex flex-wrap justify-center gap-2">
       {items.map((item: any) => (
         <Tooltip key={item.name}>
           <TooltipTrigger asChild>
             <button
               type="button"
               onClick={() => onClick(item)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg border bg-background transition-colors hover:bg-accent"
+              className="provider-link flex h-10 w-10 items-center justify-center rounded-lg border bg-background transition-colors hover:bg-accent"
             >
               <img
                 src={Setting.getProviderLogoURL(item.provider)}

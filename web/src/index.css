@@ -1,6 +1,11 @@
 /* Self-hosted so the console keeps its typography offline and behind a firewall,
    which a Google Fonts <link> would not. The variable file covers 100..900. */
 @import "@fontsource-variable/inter/index.css";
+/* The two faces of the Aperture sign-in surface, see the section at the bottom. */
+@import "./assets/aperture-fonts.css";
+/* And the surface itself, kept in its own sheet: it is a whole visual direction
+   rather than a handful of overrides. */
+@import "./styles/aperture-auth.css";
 
 @tailwind base;
 @tailwind components;
@@ -271,9 +276,10 @@ html.compact {
 
 /* ---------------------------------------------------------------------------
    Editions. A commercial or enterprise license gives the console a look of its
-   own, and the sign-in pages too while they keep the default theme (AuthLayout
-   puts `login-edition` on those). Colours stay tokens, so an organization's
-   own primary colour still lands on top.
+   own. Colours stay tokens, so an organization's own primary colour still lands
+   on top. The sign-in pages keep the Aperture direction in every edition — see
+   styles/aperture-auth.css — because a branded card there is what makes an
+   application's own form CSS land the same way whichever license runs it.
    --------------------------------------------------------------------------- */
 
 /* Commercial: indigo, cool-tinted neutrals and a softer, deeper elevation. */
@@ -442,99 +448,3 @@ html[data-edition="enterprise"] a.bg-primary {
   box-shadow: inset 0 1px 0 hsl(var(--gold-soft) / 0.45), 0 1px 2px hsl(222 50% 8% / 0.3), 0 8px 18px -8px hsl(222 60% 12% / 0.6);
 }
 
-/* Commercial sign-in page: soft indigo light behind a frosted panel. */
-html[data-edition="commercial"] .login-edition {
-  background-color: hsl(228 45% 97.5%);
-  background-image:
-    radial-gradient(56rem 36rem at 8% -12%, hsl(243 75% 59% / 0.17), transparent 62%),
-    radial-gradient(48rem 36rem at 108% 6%, hsl(266 80% 64% / 0.15), transparent 62%),
-    radial-gradient(44rem 30rem at 50% 118%, hsl(214 90% 60% / 0.11), transparent 62%);
-}
-html[data-edition="commercial"].dark .login-edition {
-  background-color: hsl(232 34% 5.5%);
-  background-image:
-    radial-gradient(56rem 36rem at 8% -12%, hsl(243 75% 59% / 0.26), transparent 62%),
-    radial-gradient(48rem 36rem at 108% 6%, hsl(266 80% 60% / 0.2), transparent 62%),
-    radial-gradient(44rem 30rem at 50% 118%, hsl(214 90% 55% / 0.14), transparent 62%);
-}
-html[data-edition="commercial"] .login-edition .login-panel:not(.login-panel-bleed) {
-  border-radius: 1rem;
-  border-color: hsl(228 30% 88% / 0.9);
-  background-color: hsl(var(--card) / 0.88);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.7),
-    0 1px 2px hsl(232 40% 20% / 0.05),
-    0 28px 64px -24px hsl(243 60% 40% / 0.32);
-}
-html[data-edition="commercial"].dark .login-edition .login-panel:not(.login-panel-bleed) {
-  border-color: hsl(236 30% 24% / 0.8);
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.06),
-    0 28px 64px -24px hsl(243 80% 10% / 0.8);
-}
-
-/* Enterprise sign-in page: the panel on a midnight backdrop, crowned in gold. */
-html[data-edition="enterprise"] .login-edition .login-panel:not(.login-panel-bleed) {
-  border-radius: 0.75rem;
-}
-html[data-edition="enterprise"] .login-edition .login-panel:not(.login-panel-bleed)::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, hsl(var(--gold)), hsl(var(--gold-soft)) 50%, hsl(var(--gold)));
-}
-html[data-edition="enterprise"] .login-edition.login-backdrop-dark {
-  background-color: hsl(222 52% 9%);
-  background-image:
-    radial-gradient(64rem 34rem at 50% -14%, hsl(var(--gold) / 0.17), transparent 62%),
-    radial-gradient(52rem 40rem at 104% 104%, hsl(218 70% 38% / 0.38), transparent 60%),
-    radial-gradient(40rem 32rem at -6% 90%, hsl(226 60% 30% / 0.3), transparent 60%),
-    linear-gradient(hsl(0 0% 100% / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(0 0% 100% / 0.03) 1px, transparent 1px);
-  background-size: auto, auto, auto, 56px 56px, 56px 56px;
-  background-position: center;
-  /* what sits on the backdrop itself: the top bar, the footer, the line under the panel */
-  --foreground: 0 0% 98%;
-  --muted-foreground: 220 18% 74%;
-  --accent: 222 34% 19%;
-  --accent-foreground: 0 0% 100%;
-  --primary: var(--gold-soft);
-}
-/* on a phone the panel is the page, so the gold runs along the top of the screen instead */
-html[data-edition="enterprise"] .login-edition:not(.login-backdrop-dark) {
-  box-shadow: inset 0 4px 0 hsl(var(--gold));
-}
-/* the demo site's edition switcher on that backdrop */
-html[data-edition="enterprise"] .login-backdrop-dark .edition-switcher {
-  border-color: hsl(var(--gold) / 0.3);
-  background-color: hsl(222 45% 14% / 0.8);
-}
-html[data-edition="enterprise"] .login-backdrop-dark .edition-switcher [aria-checked="true"] {
-  color: hsl(222 52% 10%);
-}
-html[data-edition="enterprise"].dark .login-edition.login-backdrop-dark {
-  background-color: hsl(222 50% 5%);
-}
-html[data-edition="enterprise"] .login-edition.login-backdrop-dark .login-panel {
-  --foreground: 222 42% 10%;
-  --muted-foreground: 220 13% 41%;
-  --accent: 220 32% 94.5%;
-  --accent-foreground: 222 50% 16%;
-  --primary: var(--primary-base, 222 56% 20%);
-  border-color: hsl(var(--gold) / 0.28);
-  box-shadow:
-    0 0 0 1px hsl(222 60% 4% / 0.4),
-    0 34px 90px -24px hsl(222 80% 3% / 0.85);
-}
-html[data-edition="enterprise"].dark .login-edition.login-backdrop-dark .login-panel {
-  --foreground: 220 30% 95%;
-  --muted-foreground: 220 14% 63%;
-  --accent: 222 28% 17%;
-  --accent-foreground: 220 40% 98%;
-  --primary: var(--gold-soft);
-  --primary-foreground: 222 52% 10%;
-}

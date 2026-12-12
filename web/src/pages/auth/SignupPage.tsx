@@ -729,6 +729,8 @@ export default function SignupPage({application: applicationProp}: {application?
         setUserLang(key);
         Setting.setSigninLanguage(key);
       }}
+      heading={i18next.t("signup:Create your account.")}
+      lede={i18next.t("signup:One email confirms it. Nothing opens until an administrator gives you access.")}
       footer={
         <>
           {i18next.t("signup:Have account?")}{" "}

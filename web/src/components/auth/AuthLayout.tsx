@@ -9,6 +9,7 @@ import {ThemeToggle} from "@/components/common/ThemeToggle";
 import {ThemeShowcaseBar} from "@/components/common/ThemeShowcaseBar";
 import {CloudLoginLink, showCloudLoginLink} from "@/components/common/CloudPromo";
 import {EditionSwitcher} from "@/components/common/EditionPreview";
+import {getEditionText} from "@/components/common/EditionNotice";
 import {CustomHtml, CustomStyle} from "@/components/common/CustomHtml";
 import {AnnouncementBanner} from "@/components/announcement/AnnouncementBanner";
 import {Loading} from "@/components/common/Loading";
@@ -45,6 +46,12 @@ interface AuthLayoutProps {
   /** pinned to the panel's top right corner: the switch to the QR code */
   corner?: React.ReactNode;
   /**
+   * The heading of the default look, and one sentence under it. A page that
+   * carries its own heading inside the form leaves both out.
+   */
+  heading?: React.ReactNode;
+  lede?: React.ReactNode;
+  /**
    * Rendered inside the application editor's preview: the application's theme,
    * title, favicon and custom head belong to the visitor's page, not to the
    * console the preview is embedded in. "theme" is a preview that has a frame
@@ -72,12 +79,12 @@ function BlockedMessage({message}: {message: string}) {
  */
 export function AuthDivider({label}: {label?: string}) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="h-px flex-1 bg-border" />
-      <span className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+    <div className="login-divider flex items-center gap-3">
+      <span className="login-divider-rule h-px flex-1 bg-border" />
+      <span className="login-divider-label text-sm font-medium uppercase tracking-wide text-muted-foreground">
         {label || i18next.t("general:Or")}
       </span>
-      <span className="h-px flex-1 bg-border" />
+      <span className="login-divider-rule h-px flex-1 bg-border" />
     </div>
   );
 }
@@ -175,14 +182,6 @@ export function AuthLoading({application, preview}: {application?: any; preview?
 }
 
 /**
- * Centred panel shared by the sign-in, sign-up, password-reset and result pages.
- *
- * The panel is a single column: logo, heading, form, and a line under the card
- * for whatever leads away from it. Everything an application can restyle keeps
- * the class name the antd frontend gave it — `login-panel`, `login-form`,
- * `login-logo-box` — so form CSS written against the old pages still lands.
- */
-/**
  * The phone background wins on a phone, then the dark one on the dark palette; otherwise one of the
  * background URLs, picked at random when there are several.
  */
@@ -201,6 +200,30 @@ function getBackgroundUrl(application: any, isMobile: boolean, isDark: boolean, 
   return urls[Math.floor(seed * urls.length)];
 }
 
+/** The brand colour an application or its organization picked for itself, if any. */
+function getBrandColor(application: any): string | undefined {
+  const theme = application?.themeData?.isEnabled
+    ? application.themeData
+    : application?.organizationObj?.themeData?.isEnabled
+      ? application.organizationObj.themeData
+      : undefined;
+  return theme?.colorPrimary || undefined;
+}
+
+/**
+ * Centred panel shared by the sign-in, sign-up, password-reset and result pages.
+ *
+ * The panel is a single column: logo, heading, form, and a line under the card
+ * for whatever leads away from it. Everything an application can restyle keeps
+ * the class name the antd frontend gave it — `login-panel`, `login-form`,
+ * `login-logo-box` — so form CSS written against the old pages still lands.
+ *
+ * The default look is the Aperture direction, see `styles/aperture-auth.css`:
+ * one translucent card over a ruled grid, a strip of calibration ticks along its
+ * top edge as the only saturated colour, monospace micro labels, and a row of
+ * them under the card. An application that brings its own form CSS, background
+ * image or side panel keeps the plain panel, so its styling is never fought with.
+ */
 export function AuthLayout({
   application: ownApplication,
   children,
@@ -212,13 +235,16 @@ export function AuthLayout({
   onBack,
   footer,
   corner,
+  heading,
+  lede,
   preview,
 }: AuthLayoutProps) {
   const themePreview = preview === "theme";
   // on a demo site the Marketplace themes take turns on every entry page
   const application = useShowcaseApplication(ownApplication, !preview);
   const showcased = !!useShowcaseBundle(!preview);
-  const themeData = useApplicationTheme(application, !preview || themePreview);
+  // applies the organization's or application's own palette to the page
+  useApplicationTheme(application, !preview || themePreview);
   // an application that hides the theme switch is painted light, or dark when its theme says so
   const themeLocked = !Setting.isSigninItemVisible(application, "Theme");
   useForcedTheme(themeLocked && !preview ? "light" : null);
@@ -264,12 +290,13 @@ export function AuthLayout({
   // a bled panel paints no background of its own — index.css drops the one the
   // application's form CSS asked for along with the rest of its card
   const panelIsLight = isDark && !bleed && !!panelBackground && isLightColor(panelBackground);
-  // the commercial and enterprise editions dress the page up, but only while it
-  // keeps the default theme: any branding of the application's own turns it off
-  const editionLook = Conf.Edition !== "Community" && !embedded && !formCss && !backgroundUrl && !sidePanel &&
-    !showcased && themeData === Conf.getThemeDefault();
-  // the enterprise one puts the panel on a dark backdrop, except on a phone, where the panel is the page
-  const darkBackdrop = editionLook && Conf.Edition === "Enterprise" && !bleed;
+
+  /**
+   * The Aperture look dresses the default sign-in surface only. An application
+   * that paints its own panel, brings a background image or a side panel, or
+   * arrives through a Marketplace theme keeps exactly what it asked for.
+   */
+  const aperture = !embedded && !formCss && !backgroundUrl && !sidePanel && !showcased;
 
   // the application's logo and the organization's are different things, so the
   // dark twin painted here is the application's own, never the organization's
@@ -284,36 +311,88 @@ export function AuthLayout({
     backgroundUrl ? "mx-auto mb-4 w-fit max-w-full rounded-full bg-background/80 px-4 py-1.5 backdrop-blur" : "py-6",
   );
 
+  // a brand colour of the application's own replaces the direction's iris, so an
+  // organization that picked one still finds it in the ticks, the links and the focus ring
+  const brandColor = aperture ? getBrandColor(application) : undefined;
+  const apertureStyle = brandColor ? ({"--ap-iris": brandColor} as React.CSSProperties) : undefined;
+  const siteName = application?.displayName || application?.organizationObj?.displayName || application?.name || "MidSanCode Auth";
+
+  const languagesNode = hideLanguages ? null : (
+    <LanguageSelect
+      className={cn("text-muted-foreground hover:text-foreground", !aperture && "rounded-full")}
+      languages={application?.organizationObj?.languages}
+      onLanguageChange={onLanguageChange}
+    />
+  );
+  const themeNode = themeLocked ? null : (
+    <ThemeToggle className={cn("text-muted-foreground hover:text-foreground", !aperture && "rounded-full")} />
+  );
+
+  const logoImage = (
+    <img
+      src={logo}
+      alt={application?.displayName ?? "MidSanCode Auth"}
+      className={cn("w-auto object-contain", aperture ? "h-auto max-h-10 max-w-[185px]" : "h-auto max-h-32 max-w-[185px]")}
+    />
+  );
+
+  const logoNode = hideLogo ? null : (
+    <div className={cn("login-logo-box flex justify-center", aperture ? "justify-start" : "mb-6")}>
+      {application?.homepageUrl ? (
+        <a href={application.homepageUrl} target="_blank" rel="noreferrer" className="flex max-w-[185px] justify-center">
+          {logoImage}
+        </a>
+      ) : (
+        logoImage
+      )}
+    </div>
+  );
+
+  const backButton = onBack ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="iconSm"
+      className="-ml-2 mb-2 text-muted-foreground hover:text-foreground"
+      aria-label={i18next.t("general:Back")}
+      onClick={onBack}
+    >
+      <ArrowLeft />
+    </Button>
+  ) : null;
+
+  // in the card's foot on the default look, under the card otherwise
+  const footerNode = footer ? (
+    <div className={cn("text-center", aperture ? "login-foot mt-6" : "mt-6 px-4 text-sm text-muted-foreground")}>
+      {footer}
+    </div>
+  ) : null;
+
   return (
     <div
       className={cn(
         "login-background relative flex min-h-screen flex-col",
-        editionLook && "login-edition",
-        darkBackdrop && "login-backdrop-dark",
+        aperture && "login-aperture",
         // the tint is what lifts the card off the page; a panel that has
         // dissolved into the page has nothing to be lifted off
-        bleed ? "bg-background" : "bg-muted/40 dark:bg-background",
+        aperture ? null : bleed ? "bg-background" : "bg-muted/40 dark:bg-background",
         // a phone browser sizes a fixed background against the whole document,
         // not the viewport, so it only stays attached on the desktop
         backgroundUrl && cn("bg-cover bg-center", isMobile ? "bg-scroll" : "bg-fixed"),
       )}
-      style={backgroundUrl ? {backgroundImage: `url(${backgroundUrl})`} : undefined}
+      style={{...apertureStyle, ...(backgroundUrl ? {backgroundImage: `url(${backgroundUrl})`} : {})}}
     >
       {embedded ? null : <CustomStyle css={formCss} />}
       {/* embedded, the panel has no edge of its own: the corner goes to the frame's, the host page's dialog */}
       {embedded ? corner : null}
 
-      <div className="login-topbar flex items-center justify-end gap-1 p-3 sm:p-4">
-        {preview || embedded ? null : <EditionSwitcher className="mr-auto" />}
-        {hideLanguages ? null : (
-          <LanguageSelect
-            className="rounded-full text-muted-foreground hover:text-foreground"
-            languages={application?.organizationObj?.languages}
-            onLanguageChange={onLanguageChange}
-          />
-        )}
-        {themeLocked ? null : <ThemeToggle className="rounded-full text-muted-foreground hover:text-foreground" />}
-      </div>
+      {aperture ? null : (
+        <div className="login-topbar flex items-center justify-end gap-1 p-3 sm:p-4">
+          {preview || embedded ? null : <EditionSwitcher className="mr-auto" />}
+          {languagesNode}
+          {themeNode}
+        </div>
+      )}
 
       {/* the announcements of the site, above the card so that a visitor reads them before signing in */}
       {preview ? null : (
@@ -324,7 +403,8 @@ export function AuthLayout({
 
       <div
         className={cn(
-          "login-content flex flex-1 items-start pb-10 pt-2 sm:px-4 sm:pb-16",
+          "login-content flex flex-1 items-start pt-2 sm:px-4",
+          aperture ? "pb-2 sm:pb-4" : "pb-10 sm:pb-16",
           // a full-bleed panel brings its own phone padding, see index.css
           bleed ? "px-0" : "px-4",
           offset === 1 ? "justify-start sm:pl-[10%]" : offset === 3 ? "justify-end sm:pr-[10%]" : "justify-center",
@@ -336,7 +416,7 @@ export function AuthLayout({
         <div
           className={cn(
             "mb-auto w-full max-sm:mt-2 sm:mt-auto",
-            sidePanel ? "max-w-4xl" : wide ? "max-w-xl" : "max-w-md",
+            aperture ? (wide ? "max-w-lg" : "max-w-md") : sidePanel ? "max-w-4xl" : wide ? "max-w-xl" : "max-w-md",
           )}
         >
           {/* one box: an application's own `.login-panel` styles the card itself */}
@@ -344,10 +424,12 @@ export function AuthLayout({
             className={cn(
               "login-panel relative flex w-full items-center overflow-hidden text-card-foreground",
               panelIsLight && "theme-scope-light",
-              bleed ? "login-panel-bleed bg-transparent" : "rounded-xl border bg-card shadow-sm",
+              aperture
+                ? bleed ? "login-panel-bleed bg-transparent px-5 pt-7" : "px-6 pt-7 sm:px-8 sm:pt-8"
+                : bleed ? "login-panel-bleed bg-transparent" : "rounded-xl border bg-card shadow-sm",
               // the padding sits on the element an application restyles, so its own
               // `.login-panel { padding }` replaces this one instead of adding to it
-              sidePanel ? null : bleed ? "px-1 pt-4" : "px-6 pt-6 sm:px-8 sm:pt-8",
+              aperture ? null : sidePanel ? null : bleed ? "px-1 pt-4" : "px-6 pt-6 sm:px-8 sm:pt-8",
             )}
           >
             {embedded ? null : corner}
@@ -357,45 +439,55 @@ export function AuthLayout({
             <div
               className={cn(
                 "login-form w-full min-w-0",
-                sidePanel ? (bleed ? "px-1 py-4" : "p-6 sm:p-8") : bleed ? "pb-4" : "pb-6 sm:pb-8",
+                aperture
+                  ? bleed ? "pb-5" : "pb-7 sm:pb-8"
+                  : sidePanel ? (bleed ? "px-1 py-4" : "p-6 sm:p-8") : bleed ? "pb-4" : "pb-6 sm:pb-8",
                 className,
               )}
             >
-              {hideLogo ? null : (
-                <div className="login-logo-box mb-6 flex justify-center">
-                  {application?.homepageUrl ? (
-                    <a href={application.homepageUrl} target="_blank" rel="noreferrer" className="flex w-full max-w-[185px] justify-center">
-                      <img src={logo} alt={application?.displayName ?? "Casdoor"} className="h-auto max-h-32 w-auto max-w-[185px] object-contain" />
-                    </a>
-                  ) : (
-                    <img src={logo} alt={application?.displayName ?? "Casdoor"} className="h-auto max-h-32 w-auto max-w-[185px] object-contain" />
-                  )}
+              {/* the card's head row: the brand on the left, the visitor's two switches on the right */}
+              {aperture ? (
+                <div className="login-card-head flex items-center gap-2">
+                  {logoNode}
+                  <div className="ml-auto flex shrink-0 items-center gap-1">
+                    {languagesNode}
+                    {themeNode}
+                  </div>
                 </div>
+              ) : (
+                logoNode
               )}
 
-              {onBack ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="iconSm"
-                  className="-ml-2 mb-2 text-muted-foreground hover:text-foreground"
-                  aria-label={i18next.t("general:Back")}
-                  onClick={onBack}
-                >
-                  <ArrowLeft />
-                </Button>
-              ) : null}
+              {backButton}
 
-              {children}
+              {/* the heading belongs to the default look: a page that brought its
+                  own, or an application that styled its own panel, keeps its own */}
+              {aperture && heading ? <h1 className="login-heading">{heading}</h1> : null}
+              {aperture && lede ? <p className="login-lede">{lede}</p> : null}
+
+              <div className={aperture && (heading || lede) ? "login-body" : undefined}>{children}</div>
+
+              {aperture ? footerNode : null}
             </div>
           </div>
 
-          {footer ? <div className="mt-6 px-4 text-center text-sm text-muted-foreground">{footer}</div> : null}
+          {aperture ? (
+            <p className="login-meta mt-3.5">
+              <span className="login-status">
+                <i aria-hidden="true" />
+                {siteName}
+              </span>
+              <span>{getEditionText(Conf.Edition)}</span>
+            </p>
+          ) : null}
+
           {!preview && showCloudLoginLink() ? (
             <div className="mt-6 flex justify-center px-4">
               <CloudLoginLink />
             </div>
           ) : null}
+
+          {aperture ? null : footerNode}
         </div>
       </div>
 
@@ -410,7 +502,7 @@ export function AuthLayout({
         />
       ) : (
         <footer id="footer" className={footerClassName}>
-          <PoweredBy dark={darkBackdrop} />
+          <PoweredBy />
         </footer>
       )}
 

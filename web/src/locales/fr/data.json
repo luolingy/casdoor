@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "Se connecter avec une UKey ou un certificat",
     "Sign in with WebAuthn": "Connectez-vous avec WebAuthn",
     "Sign in with an account": "Se connecter avec un compte",
+    "Sign in to {name}.": "Se connecter à {name}.",
+    "One account for every application of {name}.": "Un compte pour chaque application de {name}.",
     "Sign in with {type}": "Connectez-vous avec {type}",
     "Sign-in interrupted": "La connexion a été interrompue. Veuillez vous reconnecter.",
     "Signin button": "Bouton de connexion",
@@ -2453,6 +2455,8 @@
     "Username": "Identifiant",
     "Username - Tooltip": "Nom d'utilisateur - Infobulle",
     "You can sign in after the administrator approves your account": "Vous pourrez vous connecter une fois votre compte approuvé par un administrateur",
+    "Create your account.": "Créez votre compte.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "Un e-mail le confirme. Rien ne s'ouvre tant qu'un administrateur ne vous a pas donné accès.",
     "Your account has been created!": "Votre compte a été créé !",
     "Your confirmed password is inconsistent with the password!": "Votre mot de passe confirmé est incompatible avec le mot de passe !",
     "sign in now": "Connectez-vous maintenant"

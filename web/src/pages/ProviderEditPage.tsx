@@ -400,6 +400,15 @@ function getEntryPath(subType: string, owner: string, name: string) {
   return "";
 }
 
+/**
+ * The language the default email templates are written in: the console's own, so
+ * an admin working in Chinese gets Chinese mail to send, and everyone else gets
+ * the English one.
+ */
+function emailLang(): "en" | "zh" {
+  return i18next.language?.startsWith("zh") ? "zh" : "en";
+}
+
 export default function ProviderEditPage() {
   const {organizationName = "", providerName = ""} = useParams();
   const {account} = useAccount();
@@ -740,8 +749,8 @@ export default function ProviderEditPage() {
       patch.port = 465;
       patch.sslMode = "Auto";
       patch.title = "Casdoor Verification Code";
-      patch.content = Setting.getDefaultHtmlEmailContent();
-      patch.metadata = Setting.getDefaultInvitationHtmlEmailContent();
+      patch.content = Setting.getDefaultHtmlEmailContent(emailLang());
+      patch.metadata = Setting.getDefaultInvitationHtmlEmailContent(emailLang());
       patch.receiver = account?.email ?? "";
     } else if (value === "SMS") {
       defaultType = "Twilio SMS";
@@ -1145,7 +1154,7 @@ export default function ProviderEditPage() {
             >
               {i18next.t("general:Reset to Default")} (Text)
             </Button>
-            <Button size="sm" onClick={() => updateProviderField("content", Setting.getDefaultHtmlEmailContent())}>
+            <Button size="sm" onClick={() => updateProviderField("content", Setting.getDefaultHtmlEmailContent(emailLang()))}>
               {i18next.t("general:Reset to Default")} (HTML)
             </Button>
           </div>
@@ -1179,7 +1188,7 @@ export default function ProviderEditPage() {
             >
               {i18next.t("general:Reset to Default")} (Text)
             </Button>
-            <Button size="sm" onClick={() => updateProviderField("metadata", Setting.getDefaultInvitationHtmlEmailContent())}>
+            <Button size="sm" onClick={() => updateProviderField("metadata", Setting.getDefaultInvitationHtmlEmailContent(emailLang()))}>
               {i18next.t("general:Reset to Default")} (HTML)
             </Button>
           </div>

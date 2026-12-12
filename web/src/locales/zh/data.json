@@ -1567,6 +1567,8 @@
     "Sign in with UKey or certificate": "使用 UKey 或证书登录",
     "Sign in with WebAuthn": "WebAuthn登录",
     "Sign in with an account": "账号登录",
+    "Sign in to {name}.": "登录{name}",
+    "One account for every application of {name}.": "一个账号，通行{name}的所有应用。",
     "Sign in with {type}": "{type}登录",
     "Sign-in interrupted": "登录已中断，请重新登录。",
     "Signin button": "登录按钮",
@@ -2464,6 +2466,8 @@
     "Username": "用户名",
     "Username - Tooltip": "注册时使用的用户名",
     "You can sign in after the administrator approves your account": "管理员审核通过后即可登录",
+    "Create your account.": "创建您的账号。",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "一封邮件即可确认，管理员授予权限后才能访问。",
     "Your account has been created!": "您的账号已成功创建！",
     "Your confirmed password is inconsistent with the password!": "您两次输入的密码不一致！",
     "sign in now": "立即登录"

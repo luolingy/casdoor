@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "Iniciar sesión con UKey o certificado",
     "Sign in with WebAuthn": "Iniciar sesión con WebAuthn",
     "Sign in with an account": "Iniciar sesión con una cuenta",
+    "Sign in to {name}.": "Inicia sesión en {name}.",
+    "One account for every application of {name}.": "Una cuenta para cada aplicación de {name}.",
     "Sign in with {type}": "Inicia sesión con {tipo}",
     "Sign-in interrupted": "El inicio de sesión se interrumpió. Inicie sesión de nuevo.",
     "Signin button": "Botón de inicio",
@@ -2453,6 +2455,8 @@
     "Username": "Nombre de usuario",
     "Username - Tooltip": "Nombre de usuario - Información adicional",
     "You can sign in after the administrator approves your account": "Podrá iniciar sesión cuando un administrador apruebe su cuenta",
+    "Create your account.": "Crea tu cuenta.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "Un correo lo confirma. Nada se abre hasta que un administrador le dé acceso.",
     "Your account has been created!": "¡Su cuenta ha sido creada!",
     "Your confirmed password is inconsistent with the password!": "¡Su contraseña confirmada no es coherente con la contraseña!",
     "sign in now": "Inicie sesión ahora"

@@ -238,9 +238,14 @@ export default function ForgetPage() {
     >
       <div className="space-y-6">
         {linkCode ? null : (
-          <ol className="flex items-center gap-2">
+          <ol className="login-steps flex items-center gap-2">
             {steps.map((item, index) => (
-              <li key={item.key} className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <li
+                key={item.key}
+                className="flex min-w-0 flex-1 flex-col gap-1.5"
+                data-active={index === stepIndex ? "true" : undefined}
+                data-done={index < stepIndex ? "true" : undefined}
+              >
                 <span
                   className={cn(
                     "h-1 rounded-full transition-colors",

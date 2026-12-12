@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "Đăng nhập bằng UKey hoặc chứng chỉ",
     "Sign in with WebAuthn": "Đăng nhập với WebAuthn",
     "Sign in with an account": "Đăng nhập bằng tài khoản",
+    "Sign in to {name}.": "Đăng nhập vào {name}.",
+    "One account for every application of {name}.": "Một tài khoản cho mọi ứng dụng của {name}.",
     "Sign in with {type}": "Đăng nhập bằng {type}",
     "Sign-in interrupted": "Quá trình đăng nhập đã bị gián đoạn. Vui lòng đăng nhập lại.",
     "Signin button": "Nút đăng nhập",
@@ -2453,6 +2455,8 @@
     "Username": "Tên đăng nhập",
     "Username - Tooltip": "Gợi ý tên người dùng",
     "You can sign in after the administrator approves your account": "Bạn có thể đăng nhập sau khi quản trị viên phê duyệt tài khoản",
+    "Create your account.": "Tạo tài khoản của bạn.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "Một email xác nhận. Không có gì mở ra cho đến khi quản trị viên cấp quyền truy cập cho bạn.",
     "Your account has been created!": "Tài khoản của bạn đã được tạo!",
     "Your confirmed password is inconsistent with the password!": "Mật khẩu xác nhận của bạn không khớp với mật khẩu đã nhập!",
     "sign in now": "Đăng nhập ngay bây giờ"

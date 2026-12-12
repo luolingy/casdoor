@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "Zaloguj się kluczem UKey lub certyfikatem",
     "Sign in with WebAuthn": "Zaloguj się za pomocą WebAuthn",
     "Sign in with an account": "Zaloguj się kontem",
+    "Sign in to {name}.": "Zaloguj się do {name}.",
+    "One account for every application of {name}.": "Jedno konto do wszystkich aplikacji {name}.",
     "Sign in with {type}": "Zaloguj się za pomocą {type}",
     "Sign-in interrupted": "Logowanie zostało przerwane. Zaloguj się ponownie.",
     "Signin button": "Przycisk logowania",
@@ -2453,6 +2455,8 @@
     "Username": "Nazwa użytkownika",
     "Username - Tooltip": "Nazwa użytkownika - etykietka",
     "You can sign in after the administrator approves your account": "Zalogujesz się, gdy administrator zatwierdzi Twoje konto",
+    "Create your account.": "Utwórz konto.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "Potwierdza je jeden e-mail. Nic się nie otworzy, dopóki administrator nie przyzna Ci dostępu.",
     "Your account has been created!": "Twoje konto zostało utworzone!",
     "Your confirmed password is inconsistent with the password!": "Potwierdzone hasło nie zgadza się z hasłem!",
     "sign in now": "zaloguj się teraz"

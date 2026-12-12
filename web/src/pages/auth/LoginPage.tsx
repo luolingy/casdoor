@@ -1790,7 +1790,7 @@ export default function LoginPage({type = "login", application: applicationProp,
         return null;
       }
       return (
-        <div key={key} className="space-y-4">
+        <div key={key} className="login-providers">
           {showForm ? <AuthDivider /> : null}
           <ProviderButtons
             application={application}
@@ -1818,6 +1818,8 @@ export default function LoginPage({type = "login", application: applicationProp,
       application={application}
       hideLogo={!isVisible("Logo")}
       hideLanguages={!isVisible("Languages") || forcedLanguage !== ""}
+      heading={i18next.t("login:Sign in to {name}.").replace("{name}", application.displayName || application.name || "")}
+      lede={i18next.t("login:One account for every application of {name}.").replace("{name}", application.organizationObj?.displayName || application.displayName || application.name || "")}
       corner={wechatCornerItem ? <QrCornerSwitch showingQr={showWechatQr} onClick={() => setWechatQrShown(!showWechatQr)} /> : null}
     >
       {showWechatQr ? <WeChatQrConnectPanel application={application} provider={wechatCornerItem.provider} /> : null}

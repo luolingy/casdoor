@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "UKey veya sertifikayla giriş yap",
     "Sign in with WebAuthn": "WebAuthn ile giriş yap",
     "Sign in with an account": "Hesapla giriş yap",
+    "Sign in to {name}.": "{name} oturum açın.",
+    "One account for every application of {name}.": "{name} uygulamalarının tümü için tek hesap.",
     "Sign in with {type}": "{type} ile giriş yap",
     "Sign-in interrupted": "Giriş yarıda kesildi. Lütfen tekrar giriş yapın.",
     "Signin button": "Oturum aç düğmesi",
@@ -2453,6 +2455,8 @@
     "Username": "Kullanıcı Adı",
     "Username - Tooltip": "Kullanıcı adı - Araç ipucu",
     "You can sign in after the administrator approves your account": "Yönetici hesabınızı onayladıktan sonra giriş yapabilirsiniz",
+    "Create your account.": "Hesabınızı oluşturun.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "Tek bir e-posta doğrular. Bir yönetici size erişim verene kadar hiçbir şey açılmaz.",
     "Your account has been created!": "Hesabınız oluşturuldu!",
     "Your confirmed password is inconsistent with the password!": "Onayladığınız parola parolayla uyuşmuyor!",
     "sign in now": "şimdi giriş yap"

@@ -37,6 +37,7 @@ import viCountries from "i18n-iso-countries/langs/vi.json";
 import zhCountries from "i18n-iso-countries/langs/zh.json";
 import * as Conf from "@/Conf";
 import {authConfig} from "@/auth/Auth";
+import {getInvitationEmailContent, getVerificationEmailContent} from "@/lib/aperture-email";
 import {BasePath, getRoutePath, withBasePath} from "@/lib/base-path";
 import "@/i18n";
 
@@ -2288,89 +2289,12 @@ export function getEmptyFooterContent() {
   `;
 }
 
-export function getDefaultHtmlEmailContent() {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verification Code Email</title>
-<style>
-    body { font-family: Arial, sans-serif; }
-    .email-container { width: 600px; margin: 0 auto; }
-    .header { text-align: center; }
-    .code { font-size: 24px; margin: 20px 0; text-align: center; }
-    .footer { font-size: 12px; text-align: center; margin-top: 50px; }
-    .footer a { color: #000; text-decoration: none; }
-</style>
-</head>
-<body>
-<div class="email-container">
-  <div class="header">
-        <h3>Casbin Organization</h3>
-        <img src="${StaticBaseUrl}/img/casdoor-logo_1185x256.png" alt="Casdoor Logo" width="300">
-    </div>
-    <p><strong>%{user.friendlyName}</strong>, here is your verification code</p>
-    <p>Use this code for your transaction. It's valid for 10 minutes</p>
-    <div class="code">
-        %s
-    </div>
-    <reset-link>
-      <div class="link">
-         Or click this <a href="%link">link</a> to reset
-      </div>
-    </reset-link>
-    <p>Thanks</p>
-    <p>Casbin Team</p>
-    <hr>
-    <div class="footer">
-        <p>Casdoor is a brand operated by Casbin organization. For more info please refer to <a href="https://casdoor.org">https://casdoor.org</a></p>
-    </div>
-</div>
-</body>
-</html>`;
+export function getDefaultHtmlEmailContent(lang: "en" | "zh" = "en") {
+  return getVerificationEmailContent(lang);
 }
 
-export function getDefaultInvitationHtmlEmailContent() {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Invitation Code Email</title>
-<style>
-    body { font-family: Arial, sans-serif; }
-    .email-container { width: 600px; margin: 0 auto; }
-    .header { text-align: center; }
-    .code { font-size: 24px; margin: 20px 0; text-align: center; }
-    .footer { font-size: 12px; text-align: center; margin-top: 50px; }
-    .footer a { color: #000; text-decoration: none; }
-</style>
-</head>
-<body>
-<div class="email-container">
-  <div class="header">
-        <h3>Casbin Organization</h3>
-        <img src="${StaticBaseUrl}/img/casdoor-logo_1185x256.png" alt="Casdoor Logo" width="300">
-    </div>
-    <p>You have been invited into Casdoor</p>
-    <div class="code">
-        %code
-    </div>
-    <reset-link>
-      <div class="link">
-         Or click this <a href="%link">link</a> to signup
-      </div>
-    </reset-link>
-    <p>Thanks</p>
-    <p>Casbin Team</p>
-    <hr>
-    <div class="footer">
-        <p>Casdoor is a brand operated by Casbin organization. For more info please refer to <a href="https://casdoor.org">https://casdoor.org</a></p>
-    </div>
-</div>
-</body>
-</html>`;
+export function getDefaultInvitationHtmlEmailContent(lang: "en" | "zh" = "en") {
+  return getInvitationEmailContent(lang);
 }
 
 export function getCurrencyText(currency) {

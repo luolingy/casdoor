@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "Увійти за допомогою UKey або сертифіката",
     "Sign in with WebAuthn": "Увійдіть за допомогою WebAuthn",
     "Sign in with an account": "Увійти за допомогою облікового запису",
+    "Sign in to {name}.": "Увійти до {name}.",
+    "One account for every application of {name}.": "Один обліковий запис для всіх застосунків {name}.",
     "Sign in with {type}": "Увійдіть за допомогою {type}",
     "Sign-in interrupted": "Вхід було перервано. Увійдіть знову.",
     "Signin button": "Кнопка входу",
@@ -2453,6 +2455,8 @@
     "Username": "Ім'я користувача",
     "Username - Tooltip": "Ім'я користувача - підказка",
     "You can sign in after the administrator approves your account": "Ви зможете увійти після того, як адміністратор підтвердить ваш обліковий запис",
+    "Create your account.": "Створіть обліковий запис.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "Його підтверджує один лист. Нічого не відкриється, доки адміністратор не надасть вам доступ.",
     "Your account has been created!": "Ваш обліковий запис створено!",
     "Your confirmed password is inconsistent with the password!": "Ваш підтверджений пароль не відповідає паролю!",
     "sign in now": "увійти зараз"

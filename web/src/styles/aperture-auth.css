@@ -1,0 +1,766 @@
+/* ---------------------------------------------------------------------------
+   The Aperture sign-in surface.
+
+   One slightly translucent card floating over a ruled 24px grid, a strip of
+   calibration ticks along the card's top edge as the only saturated colour, and
+   a row of monospace micro labels under it. Schibsted Grotesk for words,
+   JetBrains Mono for the micro labels; light and dark both.
+
+   These are scoped to `.login-aperture`, which AuthLayout puts on the page when
+   it draws the default look. An application that paints its own `formCss`, a
+   background image, a side panel or its own theme keeps the plain panel, so a
+   form CSS written against the old pages still lands exactly where it did.
+   --------------------------------------------------------------------------- */
+
+.login-aperture {
+  --ap-canvas: #f6f7f9;
+  --ap-card: rgba(255, 255, 255, 0.66);
+  --ap-field: rgba(255, 255, 255, 0.6);
+  --ap-ink: #101317;
+  --ap-on-ink: #ffffff;
+  --ap-body: #565e6a;
+  /* the template's #848d9a reads at 3.1:1 on this canvas, under WCAG AA for a
+     10px label; this step darker puts it at 5.0:1 without losing the quiet tone */
+  --ap-dim: #656e7b;
+  --ap-placeholder: #a3abb6;
+  --ap-hair: #e4e7ec;
+  --ap-hair-strong: #cfd4dc;
+  --ap-grid: rgba(16, 19, 23, 0.075);
+  --ap-wash: rgba(84, 73, 232, 0.07);
+  --ap-iris: #5449e8;
+  --ap-iris-soft: rgba(84, 73, 232, 0.13);
+  --ap-cyan: #21b3c4;
+  --ap-ok: #12a37a;
+  --ap-btn-bg: #101317;
+  --ap-btn-fg: #ffffff;
+  --ap-btn-hover: #232932;
+  --ap-card-highlight: rgba(255, 255, 255, 0.7);
+
+  --ap-shadow-1: 0 1px 2px rgba(16, 19, 23, 0.04);
+  --ap-shadow-2: 0 18px 40px -24px rgba(16, 19, 23, 0.24);
+  --ap-shadow-3: 0 40px 80px -50px rgba(16, 19, 23, 0.22);
+
+  color-scheme: light;
+  background-color: var(--ap-canvas);
+  color: var(--ap-ink);
+  font-family: "Schibsted Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  /* one wash at the top, then a ruled 24px grid */
+  background-image:
+    radial-gradient(circle at 50% 0%, var(--ap-wash), transparent 58%),
+    linear-gradient(to right, var(--ap-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ap-grid) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+html.dark .login-aperture {
+  --ap-canvas: #0c0e12;
+  --ap-card: rgba(23, 27, 34, 0.56);
+  --ap-field: rgba(255, 255, 255, 0.045);
+  --ap-ink: #eef1f5;
+  --ap-on-ink: #0c0e12;
+  --ap-body: #a5aebb;
+  --ap-dim: #8a94a2;
+  --ap-placeholder: #5f6977;
+  --ap-hair: rgba(255, 255, 255, 0.11);
+  --ap-hair-strong: rgba(255, 255, 255, 0.24);
+  --ap-grid: rgba(255, 255, 255, 0.075);
+  --ap-wash: rgba(84, 73, 232, 0.16);
+  --ap-iris: #8a80ff;
+  --ap-iris-soft: rgba(138, 128, 255, 0.2);
+  --ap-cyan: #4fd3e3;
+  --ap-ok: #3fd6a6;
+  --ap-btn-bg: #eef1f5;
+  --ap-btn-fg: #0c0e12;
+  --ap-btn-hover: #ffffff;
+  --ap-card-highlight: rgba(255, 255, 255, 0.07);
+
+  --ap-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --ap-shadow-2: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+  --ap-shadow-3: 0 40px 80px -50px rgba(0, 0, 0, 0.85);
+
+  color-scheme: dark;
+  background-color: var(--ap-canvas);
+  color: var(--ap-ink);
+}
+
+/* the card an application's own form CSS would otherwise have painted */
+.login-aperture .login-panel:not(.login-panel-bleed) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ap-hair);
+  border-radius: 14px;
+  background: var(--ap-card);
+  /* Translucency by alpha alone, no backdrop blur: a blur of any useful strength
+     flattens the 1px grid, and the point of the pane is that the grid keeps
+     running underneath it. */
+  box-shadow:
+    var(--ap-shadow-1),
+    var(--ap-shadow-2),
+    var(--ap-shadow-3),
+    inset 0 1px 0 var(--ap-card-highlight);
+}
+
+/* calibration ticks: the only saturated element on the page, faded at both ends */
+.login-aperture .login-panel:not(.login-panel-bleed)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--ap-iris) 11%,
+    #7b5cf0 46%,
+    var(--ap-cyan) 88%,
+    transparent 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+}
+
+/* on a phone the panel is the page, so the ticks run along the top of the screen */
+.login-aperture .login-panel.login-panel-bleed::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-image: linear-gradient(90deg, transparent 0%, var(--ap-iris) 20%, var(--ap-cyan) 80%, transparent 100%);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+}
+
+/* ---------------- the head row ---------------- */
+.login-aperture .login-card-head {
+  min-height: 28px;
+  margin-bottom: 14px;
+}
+
+/* the organization's or application's own logo, at the size a head row holds */
+.login-aperture .login-logo-box {
+  min-width: 0;
+}
+
+.login-aperture .login-logo-box img {
+  max-height: 28px;
+  max-width: 11.5rem;
+}
+
+/* without a logo the row still carries the site's name in the mono face */
+.login-aperture .login-card-head:empty {
+  display: none;
+}
+
+/* the monospace micro labels: headings, field labels, footnotes, meta row */
+.login-aperture .login-mono,
+.login-aperture .login-form label,
+.login-aperture .login-field-label,
+.login-aperture .login-meta {
+  font-family: "JetBrains Mono", "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+}
+
+.login-aperture .login-form label,
+.login-aperture .login-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--ap-dim);
+}
+
+/* a checkbox row is a sentence, not a field label */
+.login-aperture .login-form .login-inline-label,
+.login-aperture .login-form label.login-auto-signin,
+.login-aperture .login-form label[for="agreement"],
+.login-aperture .login-form label[for="autoSignin"],
+.login-aperture .login-form label[for="mfa-remember"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: normal;
+  color: var(--ap-body);
+}
+
+/* ---------------- headings ---------------- */
+.login-aperture .login-form .login-heading,
+.login-aperture .login-heading {
+  margin: 0;
+  font-size: 31px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  color: var(--ap-ink);
+}
+
+.login-aperture .login-lede {
+  margin: 9px 0 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--ap-body);
+}
+
+/* A page that carries its own heading inside the form — the reset, the password
+   update, the result page — keeps it, at the size a card holds rather than the
+   size the console's pages use. */
+.login-aperture .login-form h1:not(.login-heading),
+.login-aperture .login-form h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--ap-ink);
+}
+
+.login-aperture .login-form .text-muted-foreground {
+  color: var(--ap-body);
+}
+
+html[lang="zh"] .login-aperture .login-heading,
+html[lang="zh"] .login-aperture .login-form h1,
+html[lang="zh"] .login-aperture .login-form h2 {
+  letter-spacing: 0;
+  word-break: break-word;
+}
+
+/* Chinese needs a touch more leading than the Latin face was tuned for */
+html[lang="zh"] .login-aperture .login-lede,
+html[lang="zh"] .login-aperture .login-form p {
+  line-height: 1.75;
+}
+
+/* ---------------- fields ---------------- */
+.login-aperture .login-form input:not([type="checkbox"]):not([type="radio"]),
+.login-aperture .login-form [role="combobox"],
+.login-aperture .login-form textarea {
+  height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--ap-hair);
+  border-radius: 9px;
+  background: var(--ap-field);
+  color: var(--ap-ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  box-shadow: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.login-aperture .login-form textarea {
+  height: auto;
+  padding: 11px 13px;
+}
+
+.login-aperture .login-form input::placeholder,
+.login-aperture .login-form textarea::placeholder {
+  color: var(--ap-placeholder);
+}
+
+.login-aperture .login-form input:not([type="checkbox"]):not([type="radio"]):hover,
+.login-aperture .login-form [role="combobox"]:hover {
+  border-color: var(--ap-hair-strong);
+}
+
+.login-aperture .login-form input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.login-aperture .login-form [role="combobox"]:focus-visible,
+.login-aperture .login-form textarea:focus-visible {
+  outline: none;
+  background: var(--ap-card);
+  border-color: var(--ap-iris);
+  box-shadow: 0 0 0 3px var(--ap-iris-soft);
+}
+
+/* the reveal toggle of a password field sits centred in the taller field */
+.login-aperture .login-form .relative > button[type="button"] {
+  color: var(--ap-dim);
+}
+
+.login-aperture .login-form .relative > button[type="button"]:hover {
+  color: var(--ap-ink);
+}
+
+/* the verification code boxes */
+.login-aperture .verification-code-box {
+  height: 48px;
+  border: 1px solid var(--ap-hair);
+  border-radius: 9px;
+  background: var(--ap-field);
+  color: var(--ap-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 18px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* the caret that marks the box waiting for a digit */
+.login-aperture .verification-code-box ~ div .bg-foreground {
+  background: var(--ap-iris);
+}
+
+/* the checked box, the radio, and every checkbox in the form */
+.login-aperture .login-form input[type="checkbox"] {
+  accent-color: var(--ap-ink);
+}
+
+.login-aperture .login-form [role="checkbox"] {
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--ap-hair-strong);
+  border-radius: 4px;
+  background: var(--ap-field);
+  box-shadow: none;
+}
+
+.login-aperture .login-form [role="checkbox"][data-state="checked"] {
+  border-color: var(--ap-ink);
+  background: var(--ap-ink);
+  color: var(--ap-on-ink);
+}
+
+/* ---------------- buttons ---------------- */
+.login-aperture .login-form button[type="submit"],
+.login-aperture .login-form .login-button,
+.login-aperture .login-form .signup-button {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ap-btn-bg);
+  color: var(--ap-btn-fg);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+}
+
+.login-aperture .login-form button[type="submit"]:hover,
+.login-aperture .login-form .login-button:hover,
+.login-aperture .login-form .signup-button:hover {
+  background: var(--ap-btn-hover);
+  box-shadow: 0 8px 18px -10px rgba(16, 19, 23, 0.5);
+}
+
+.login-aperture .login-form button[type="submit"]:active,
+.login-aperture .login-form .login-button:active,
+.login-aperture .login-form .signup-button:active {
+  transform: translateY(1px);
+}
+
+/* the outlined alternatives: a provider button, a secondary action */
+.login-aperture .login-form button[type="button"].provider-big-img,
+.login-aperture .login-form .login-alt-button {
+  height: 42px;
+  border: 1px solid var(--ap-hair);
+  border-radius: 9px;
+  background: var(--ap-field);
+  color: var(--ap-body);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.login-aperture .login-form button[type="button"].provider-big-img:hover,
+.login-aperture .login-form .login-alt-button:hover {
+  border-color: var(--ap-hair-strong);
+  background: var(--ap-field);
+  color: var(--ap-ink);
+}
+
+/* ---------------- links, the divider, the footnote ---------------- */
+.login-aperture .login-form a,
+.login-aperture .login-foot a {
+  color: var(--ap-iris);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.login-aperture .login-form a:hover,
+.login-aperture .login-foot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* AuthDivider already draws its own two lines, so this only recolours them and
+   hands the label the mono face: no pseudo-elements here, or the rule doubles. */
+.login-aperture .login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ap-dim);
+}
+
+.login-aperture .login-divider > span:first-child,
+.login-aperture .login-divider > span:last-child {
+  height: 1px;
+  flex: 1;
+  background: var(--ap-hair);
+}
+
+.login-aperture .login-divider > span:not(:first-child):not(:last-child) {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--ap-dim);
+}
+
+.login-aperture .login-foot {
+  border-top: 1px solid var(--ap-hair);
+  padding-top: 16px;
+  font-size: 13px;
+  color: var(--ap-dim);
+}
+
+/* ---------------- the micro labels under the card ---------------- */
+.login-aperture .login-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--ap-dim);
+  opacity: 0.8;
+}
+
+.login-aperture .login-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-aperture .login-meta > span + span::before {
+  content: "";
+  width: 1px;
+  height: 9px;
+  margin-right: 4px;
+  background: var(--ap-hair-strong);
+}
+
+.login-aperture .login-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 1;
+}
+
+.login-aperture .login-status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ap-ok);
+  box-shadow: 0 0 0 3px rgba(18, 163, 122, 0.14);
+}
+
+/* the top bar */
+.login-aperture .login-topbar {
+  color: var(--ap-dim);
+}
+
+.login-aperture .login-topbar button {
+  border-radius: 8px;
+  color: var(--ap-body);
+}
+
+.login-aperture .login-topbar button:hover {
+  color: var(--ap-ink);
+  background: var(--ap-field);
+}
+
+.login-aperture .edition-switcher {
+  border-color: var(--ap-hair);
+  background: var(--ap-card);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* the step meter of a form that has steps: a hairline that fills as the visitor
+   moves through it, the current step in the iris */
+.login-aperture .login-steps li > span:first-child {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ap-hair-strong);
+  opacity: 0.5;
+}
+
+.login-aperture .login-steps li[data-done="true"] > span:first-child {
+  background: var(--ap-ink);
+  opacity: 1;
+}
+
+.login-aperture .login-steps li[data-active="true"] > span:first-child {
+  background: linear-gradient(90deg, var(--ap-iris), #7b5cf0);
+  opacity: 1;
+}
+
+.login-aperture .login-steps li > span:last-child {
+  font-family: "JetBrains Mono", "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ap-dim);
+}
+
+.login-aperture .login-steps li[data-active="true"] > span:last-child {
+  color: var(--ap-ink);
+}
+
+/* ---------------- errors ---------------- */
+.login-aperture .login-form .text-destructive,
+.login-aperture .login-form [role="alert"] {
+  color: #c0392b;
+}
+
+html.dark .login-aperture .login-form .text-destructive,
+html.dark .login-aperture .login-form [role="alert"] {
+  color: #ff8d80;
+}
+
+.login-aperture .login-form input[aria-invalid="true"] {
+  border-color: #c0392b;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12);
+}
+
+/* ---------------- the phone breakpoint ---------------- */
+@media (max-width: 639.98px) {
+  .login-aperture .login-heading {
+    font-size: 27px;
+  }
+  .login-aperture .login-lede {
+    font-size: 14px;
+  }
+  .login-aperture .login-meta {
+    gap: 5px 8px;
+  }
+  /* 16px keeps iOS Safari from zooming the page when a field takes focus */
+  .login-aperture .login-form input:not([type="checkbox"]):not([type="radio"]),
+  .login-aperture .login-form textarea {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Density.
+
+   The card was drawn for a form of two fields and one button. A real application
+   also offers a method switcher, a "keep me signed in" row, three or four
+   providers and a divider between them, and at the original rhythm that stack
+   ran to 407px inside a 626px card — a card taller than the fold on a laptop.
+
+   Everything below tightens the vertical rhythm without touching the type scale
+   or the hit targets: the fields stay 46px and the buttons 48px, so the surface
+   still meets the 44px touch minimum. What shrinks is the space *between*
+   things, and the two rows that were drawing a whole line for themselves.
+   --------------------------------------------------------------------------- */
+
+/* field blocks: a 16px label, a 6px gap, the field — the label no longer
+   reserves a full line of its own line-height */
+.login-aperture .login-form label,
+.login-aperture .login-field-label {
+  margin-bottom: 5px;
+  line-height: 1.35;
+}
+
+/* the stacks a page builds out of its fields: space-y-4 was 16px, space-y-2 8px.
+   Tailwind writes these as `> :not([hidden]) ~ :not([hidden])`, so the override
+   has to match that shape or it loses on specificity. */
+.login-aperture .login-form form.space-y-4 > :not([hidden]) ~ :not([hidden]),
+.login-aperture .login-form > div.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 12px;
+}
+
+.login-aperture .login-form .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 5px;
+}
+
+/* the divider and the providers under it are one block, so they sit close; the
+   wrapper carries no Tailwind spacing class of its own, so this is the only rule
+   that sets the gap between the two */
+.login-aperture .login-form .login-providers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The sign-in method switcher: a segmented control, not a page section. Its own
+   padding was 4px around 28px pills, which read as a whole band above the form. */
+.login-aperture .signin-methods {
+  margin-bottom: 0;
+}
+
+.login-aperture .signin-methods > .relative {
+  height: 34px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--ap-field);
+  border: 1px solid var(--ap-hair);
+}
+
+.login-aperture .signin-methods [role="tablist"] {
+  gap: 3px;
+  height: 28px;
+}
+
+/* the pills are micro labels here, like every other small label on the card */
+.login-aperture .signin-methods [role="tablist"] button {
+  height: 28px;
+  padding: 0 10px;
+  font-family: "JetBrains Mono", "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+  color: var(--ap-dim);
+}
+
+/* the checkbox is 15px of ink but the row it sits in is the target */
+.login-aperture .login-form .login-forget-password label,
+.login-aperture .login-form .login-inline-label {
+  padding: 6px 0;
+}
+
+.login-aperture .login-form .login-forget-password a {
+  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.login-aperture .signin-methods [role="tablist"] button[data-state="active"] {
+  background: var(--ap-card);
+  color: var(--ap-ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(16, 19, 23, 0.06);
+}
+
+.login-aperture .signin-methods [aria-label] {
+  height: 26px;
+  width: 26px;
+  border-radius: 6px;
+}
+
+/* The "keep me signed in" / "forgot password" row is a single line of small
+   print; it does not need the same 20px the buttons above it get. */
+.login-aperture .login-forget-password {
+  font-size: 13px;
+}
+
+/* ---------------- the ways in that are not a password ---------------- */
+
+/* The divider is a micro label, not a section heading: 14px uppercase put a
+   20px band between the button and the providers. At 10.5px mono it reads as a
+   quiet rule, which is what it is. */
+.login-aperture .login-divider {
+  margin: 0;
+  gap: 8px;
+}
+
+.login-aperture .login-divider .login-divider-label {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--ap-dim);
+}
+
+.login-aperture .login-divider .login-divider-rule {
+  background: var(--ap-hair);
+}
+
+.login-aperture .login-form .provider-grid {
+  gap: 8px;
+  margin: 0;
+}
+
+.login-aperture .login-form .provider-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the small provider grid: a 44px box was a full touch target on every icon,
+   which is a lot of vertical for something that is the second choice */
+.login-aperture .login-form .provider-link button,
+.login-aperture .login-form button.provider-link {
+  height: 38px;
+  width: 38px;
+  border-radius: 9px;
+}
+
+.login-aperture .login-form .provider-img {
+  width: 20px;
+  height: 20px;
+}
+
+/* the labelled variant keeps its 42px height but loses the stacked margin */
+.login-aperture .login-form button[type="button"].provider-big-img {
+  margin-bottom: 6px;
+}
+
+.login-aperture .login-form button[type="button"].provider-big-img:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------- the card's own padding ---------------- */
+.login-aperture .login-form .login-card-head {
+  margin-bottom: 14px;
+  min-height: 28px;
+}
+
+/* the logo in the head row is capped so the row stays one line tall */
+.login-aperture .login-card-head .login-logo-box img {
+  max-height: 28px;
+}
+
+.login-aperture .login-form .login-heading + .login-lede {
+  margin-top: 7px;
+}
+
+/* the wrapper AuthLayout puts around the page's own content */
+.login-aperture .login-form .login-body {
+  margin-top: 14px;
+}
+
+.login-aperture .login-form .login-foot {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+/* a phone has less height to spare, so the whole rhythm steps down once more */
+@media (max-width: 639.98px) {
+  .login-aperture .login-form .login-body {
+    margin-top: 12px;
+  }
+  .login-aperture .login-form .login-card-head {
+    margin-bottom: 12px;
+  }
+  .login-aperture .signin-methods > .relative {
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-aperture * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

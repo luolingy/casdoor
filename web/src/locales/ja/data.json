@@ -1558,6 +1558,8 @@
     "Sign in with UKey or certificate": "UKey または証明書でログイン",
     "Sign in with WebAuthn": "WebAuthnでサインインしてください",
     "Sign in with an account": "アカウントでログイン",
+    "Sign in to {name}.": "{name} にサインイン",
+    "One account for every application of {name}.": "1つのアカウントで {name} のすべてのアプリケーションにアクセスできます。",
     "Sign in with {type}": "{type}でサインインしてください",
     "Sign-in interrupted": "サインインが中断されました。もう一度サインインしてください。",
     "Signin button": "サインインボタン",
@@ -2453,6 +2455,8 @@
     "Username": "ユーザー名",
     "Username - Tooltip": "ユーザー名 - ツールチップ",
     "You can sign in after the administrator approves your account": "管理者が承認するとログインできます",
+    "Create your account.": "アカウントを作成",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "メール1通で確認できます。管理者がアクセス権を付与するまで、何も開きません。",
     "Your account has been created!": "あなたのアカウントが作成されました！",
     "Your confirmed password is inconsistent with the password!": "確認されたパスワードは、パスワードと矛盾しています！",
     "sign in now": "今すぐサインインしてください"

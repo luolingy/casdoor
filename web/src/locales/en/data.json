@@ -1611,6 +1611,8 @@
     "Sign in with WebAuthn": "Sign in with WebAuthn",
     "Sign in with an account": "Sign in with an account",
     "Sign in with this device": "Sign in with this device",
+    "Sign in to {name}.": "Sign in to {name}.",
+    "One account for every application of {name}.": "One account for every application of {name}.",
     "Sign in with {type}": "Sign in with {type}",
     "Sign-in interrupted": "The sign-in was interrupted. Please sign in again.",
     "Signin button": "Signin button",
@@ -2555,6 +2557,8 @@
     "Username": "Username",
     "Username - Tooltip": "The username to authenticate with the external service or identity provider",
     "You can sign in after the administrator approves your account": "You can sign in after the administrator approves your account",
+    "Create your account.": "Create your account.",
+    "One email confirms it. Nothing opens until an administrator gives you access.": "One email confirms it. Nothing opens until an administrator gives you access.",
     "Your account has been created!": "Your account has been created!",
     "Your confirmed password is inconsistent with the password!": "Your confirmed password is inconsistent with the password!",
     "sign in now": "sign in now"
