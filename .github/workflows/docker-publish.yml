@@ -2,6 +2,12 @@ name: Publish Docker image
 
 # Builds the Casdoor image on GitHub's runners and pushes it to Docker Hub.
 #
+# This fork publishes the image from the machine that builds it, not from CI:
+# the image is built locally with `docker buildx build` and pushed from there,
+# so a branch push never starts a runner or consumes Actions minutes. The
+# workflow is kept for a one-off build (a release candidate, a cross-platform
+# check) and only ever runs when somebody starts it by hand.
+#
 # Requires two repository secrets (Settings > Secrets and variables > Actions):
 #   DOCKERHUB_USERNAME  Docker Hub account name, also used as the image namespace
 #   DOCKERHUB_TOKEN     Docker Hub access token with Read & Write scope
@@ -10,10 +16,9 @@ name: Publish Docker image
 # (defaults to "casdoor"), e.g. DOCKERHUB_REPO=casdoor-custom.
 
 on:
-  push:
-    branches:
-      - master
-      - "feature/**"
+  # Deliberately no `push:` trigger. Publishing from a branch push rebuilt and
+  # overwrote `latest` on every commit, including the ones that only touched the
+  # docs or the sign-in styles.
   workflow_dispatch:
     inputs:
       ref:
