@@ -27,6 +27,7 @@ import {isDelegatedAdmin} from "@/ee/lib/delegated-admin";
 
 // ---- console pages -----------------------------------------------------------
 const Dashboard = React.lazy(() => import("@/pages/Dashboard"));
+const DeveloperRequestListPage = React.lazy(() => import("@/pages/DeveloperRequestListPage"));
 const NotFoundPage = React.lazy(() => import("@/pages/NotFoundPage"));
 const AppListPage = React.lazy(() => import("@/pages/AppListPage"));
 const ShortcutsPage = React.lazy(() => import("@/pages/ShortcutsPage"));
@@ -319,6 +320,7 @@ export default function App() {
           <Route path="/organizations/:organizationName" element={<OrganizationEditPage />} />
           <Route path="/organizations/:organizationName/users" element={<UserListPage />} />
           <Route path="/users" element={<UserListPage />} />
+          <Route path="/developer-requests" element={<DeveloperRequestListPage />} />
           <Route path="/users/:organizationName/:userName" element={<UserEditPage />} />
           <Route path="/groups" element={<GroupListPage />} />
           <Route path="/groups/:organizationName/:groupName" element={<GroupEditPage />} />

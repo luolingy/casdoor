@@ -21,6 +21,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/beego/beego/v2/core/utils/pagination"
 	"github.com/casdoor/casdoor/conf"
@@ -569,10 +570,26 @@ func (c *ApiController) AddUser() {
 	c.ServeJSON()
 }
 
+const (
+	minDeveloperReasonLength = 10
+	maxDeveloperReasonLength = 1000
+)
+
+// developerRequestParams is the body of /api/request-developer
+type developerRequestParams struct {
+	Reason string `json:"reason"`
+}
+
+// developerReviewParams names the user whose request is being answered
+type developerReviewParams struct {
+	Owner string `json:"owner"`
+	Name  string `json:"name"`
+}
+
 // RequestDeveloper
 // @Title RequestDeveloper
 // @Tag User API
-// @Description ask the admin of the user's organization to make the user a developer
+// @Description ask the admin of the user's organization to make the user a developer, saying what the role is for
 // @Success 200 {object} controllers.Response The Response object
 // @router /request-developer [post]
 func (c *ApiController) RequestDeveloper() {
@@ -592,8 +609,103 @@ func (c *ApiController) RequestDeveloper() {
 		return
 	}
 
+	params := developerRequestParams{}
+	if len(c.Ctx.Input.RequestBody) > 0 {
+		if err := json.Unmarshal(c.Ctx.Input.RequestBody, &params); err != nil {
+			c.ResponseError(err.Error())
+			return
+		}
+	}
+
+	// the admin reads the reason in the request inbox, so a request without one is
+	// not worth sending
+	reason := strings.TrimSpace(params.Reason)
+	if utf8.RuneCountInString(reason) < minDeveloperReasonLength {
+		c.ResponseError(c.T("user:Please say in a few words why you need the developer role"))
+		return
+	}
+	if utf8.RuneCountInString(reason) > maxDeveloperReasonLength {
+		c.ResponseError(c.T("user:The reason cannot be longer than 1000 characters"))
+		return
+	}
+
 	user.DeveloperRequest = "Pending"
-	_, err := object.UpdateUser(user.GetId(), user, []string{"developer_request"}, false)
+	user.DeveloperRequestReason = reason
+	user.DeveloperRequestedAt = util.GetCurrentTime()
+	_, err := object.UpdateUser(user.GetId(), user, []string{"developer_request", "developer_request_reason", "developer_requested_at"}, false)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	c.ResponseOk()
+}
+
+// ApproveDeveloperRequest
+// @Title ApproveDeveloperRequest
+// @Tag User API
+// @Description grant the developer role to the user who asked for it
+// @Success 200 {object} controllers.Response The Response object
+// @router /approve-developer-request [post]
+func (c *ApiController) ApproveDeveloperRequest() {
+	c.reviewDeveloperRequest(true)
+}
+
+// DenyDeveloperRequest
+// @Title DenyDeveloperRequest
+// @Tag User API
+// @Description refuse the developer role to the user who asked for it
+// @Success 200 {object} controllers.Response The Response object
+// @router /deny-developer-request [post]
+func (c *ApiController) DenyDeveloperRequest() {
+	c.reviewDeveloperRequest(false)
+}
+
+func (c *ApiController) reviewDeveloperRequest(approve bool) {
+	params := developerReviewParams{}
+	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &params); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	user, err := object.GetUser(util.GetId(params.Owner, params.Name))
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+	if user == nil {
+		c.ResponseError(c.T("user:The user does not exist"))
+		return
+	}
+
+	// a global admin answers for any organization, an org admin only for their own
+	if !c.IsAdminOf(user) {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
+		return
+	}
+
+	if user.IsDeveloper {
+		c.ResponseError(c.T("user:You are already a developer"))
+		return
+	}
+
+	if user.DeveloperRequest != "Pending" {
+		c.ResponseError(c.T("user:There is no pending request from this user"))
+		return
+	}
+
+	// the answer is the whole outcome of the request, so the reason does not linger
+	columns := []string{"is_developer", "developer_request", "developer_request_reason", "developer_requested_at"}
+	user.DeveloperRequestReason = ""
+	user.DeveloperRequestedAt = ""
+	if approve {
+		user.IsDeveloper = true
+		user.DeveloperRequest = ""
+	} else {
+		user.DeveloperRequest = "Rejected"
+	}
+
+	_, err = object.UpdateUser(user.GetId(), user, columns, true)
 	if err != nil {
 		c.ResponseError(err.Error())
 		return

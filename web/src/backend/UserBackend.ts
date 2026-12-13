@@ -58,12 +58,28 @@ export function updateUser(owner, name, user, columns: string[] = []) {
   }).then(res => res.json());
 }
 
-// asks the admin of the user's organization to grant the developer role
-export function requestDeveloper() {
+// asks the admin of the user's organization to grant the developer role, saying what for
+export function requestDeveloper(reason: string) {
   return fetch(`${Setting.ServerUrl}/api/request-developer`, {
     method: "POST",
     credentials: "include",
+    body: JSON.stringify({reason}),
     headers: {
+      "Content-Type": "application/json",
+      "Accept-Language": Setting.getAcceptLanguage(),
+    },
+  }).then(res => res.json());
+}
+
+// answers a pending request; only the admin of the user's organization may call it
+export function reviewDeveloperRequest(owner: string, name: string, approve: boolean) {
+  const action = approve ? "approve" : "deny";
+  return fetch(`${Setting.ServerUrl}/api/${action}-developer-request`, {
+    method: "POST",
+    credentials: "include",
+    body: JSON.stringify({owner, name}),
+    headers: {
+      "Content-Type": "application/json",
       "Accept-Language": Setting.getAcceptLanguage(),
     },
   }).then(res => res.json());

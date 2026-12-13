@@ -115,6 +115,11 @@ type User struct {
 	// /api/request-developer, which leaves DeveloperRequest at "Pending" until then.
 	IsDeveloper      bool   `json:"isDeveloper"`
 	DeveloperRequest string `xorm:"varchar(100)" json:"developerRequest"`
+	// DeveloperRequestReason is what the user tells the admin they need the role
+	// for, and DeveloperRequestedAt when they asked. Both are cleared when the
+	// request is answered, either way, so only a pending one carries them.
+	DeveloperRequestReason string `xorm:"varchar(1000)" json:"developerRequestReason"`
+	DeveloperRequestedAt   string `xorm:"varchar(100)" json:"developerRequestedAt"`
 	IsForbidden          bool       `json:"isForbidden"`
 	IsDeleted            bool       `json:"isDeleted"`
 	PendingApproval      bool       `json:"pendingApproval"`
@@ -1042,7 +1047,13 @@ func UpdateUser(id string, user *User, columns []string, isAdmin bool) (bool, er
 	// granting the developer role answers the request the user made for it
 	if user.IsDeveloper && util.InSlice(columns, "is_developer") {
 		user.DeveloperRequest = ""
-		columns = append(columns, "developer_request")
+		user.DeveloperRequestReason = ""
+		user.DeveloperRequestedAt = ""
+		for _, column := range []string{"developer_request", "developer_request_reason", "developer_requested_at"} {
+			if !util.InSlice(columns, column) {
+				columns = append(columns, column)
+			}
+		}
 	}
 
 	// turning off "Is forbidden" approves a user who signed up through an application that needs approval

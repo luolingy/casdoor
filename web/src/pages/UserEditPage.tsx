@@ -48,6 +48,7 @@ import {TotpMfaType} from "@/components/auth/mfa/constants";
 import {MfaItemsTable} from "@/components/auth/mfa/MfaItemsTable";
 import {isAccountItemVisible} from "@/lib/account-items";
 import {PasswordModal} from "@/components/user/PasswordModal";
+import {RequestDeveloperDialog} from "@/components/user/RequestDeveloperDialog";
 import {ResetModal} from "@/components/user/ResetModal";
 import {PersonalDataActions, RevealButton} from "@/ee/components/user/PersonalInfo";
 import {TransactionTable} from "@/components/user/TransactionTable";
@@ -146,17 +147,6 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     if (res.status === "ok") {
       setBuiltInOrganization({...builtInOrganization, hasPrivilegeConsent: true});
       Setting.showMessage("success", i18next.t("general:Successfully saved"));
-    } else {
-      Setting.showMessage("error", res.msg);
-    }
-  };
-
-  // asks the admin of the user's organization to grant the developer role
-  const requestDeveloper = async() => {
-    const res: any = await UserBackend.requestDeveloper();
-    if (res.status === "ok") {
-      updateFields({developerRequest: "Pending"});
-      Setting.showMessage("success", i18next.t("user:Your request has been sent to the admin"));
     } else {
       Setting.showMessage("error", res.msg);
     }
@@ -1393,31 +1383,46 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
           </AlertTitle>
           <AlertDescription>
             {isAdmin ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <Switch
-                  checked={!!user.isDeveloper}
-                  onCheckedChange={(v) => updateField("isDeveloper", v)}
-                />
-                <span className="text-sm">
-                  {i18next.t(
-                    user.isDeveloper
-                      ? "user:This user can create applications in this organization"
-                      : "user:Turn it on to let this user create applications in this organization",
-                  )}
-                </span>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Switch
+                    checked={!!user.isDeveloper}
+                    onCheckedChange={(v) => updateField("isDeveloper", v)}
+                  />
+                  <span className="text-sm">
+                    {i18next.t(
+                      user.isDeveloper
+                        ? "user:This user can create applications in this organization"
+                        : "user:Turn it on to let this user create applications in this organization",
+                    )}
+                  </span>
+                </div>
+                {!user.isDeveloper && user.developerRequest === "Pending" && user.developerRequestReason ? (
+                  <p className="whitespace-pre-wrap rounded-md bg-muted px-3 py-2 text-sm">{user.developerRequestReason}</p>
+                ) : null}
               </div>
             ) : user.isDeveloper ? (
               <span className="text-sm">{i18next.t("user:You can create applications in this organization")}</span>
             ) : user.developerRequest === "Pending" ? (
-              <span className="text-sm">{i18next.t("user:Your request is waiting for the admin to approve it")}</span>
+              <div className="space-y-2">
+                <span className="text-sm">{i18next.t("user:Your request is waiting for the admin to approve it")}</span>
+                {user.developerRequestReason ? (
+                  <p className="whitespace-pre-wrap rounded-md bg-muted px-3 py-2 text-sm">{user.developerRequestReason}</p>
+                ) : null}
+              </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm">
-                  {i18next.t("user:A developer can create applications in this organization")}
+                  {i18next.t(
+                    user.developerRequest === "Rejected"
+                      ? "user:Your last request was not approved, you can ask again"
+                      : "user:A developer can create applications in this organization",
+                  )}
                 </span>
-                <Button size="sm" onClick={requestDeveloper}>
-                  {i18next.t("user:Request to become a developer")}
-                </Button>
+                <RequestDeveloperDialog
+                  trigger={<Button size="sm">{i18next.t("user:Request to become a developer")}</Button>}
+                  onRequested={() => updateFields({developerRequest: "Pending"})}
+                />
               </div>
             )}
           </AlertDescription>

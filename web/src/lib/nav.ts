@@ -91,6 +91,9 @@ export function getNavGroups(account: Account | null | undefined): NavGroup[] {
       {key: "/organizations", label: i18next.t("general:Organizations")},
       {key: "/groups", label: i18next.t("general:Groups")},
       {key: "/users", label: i18next.t("general:Users")},
+      ...(Setting.isAdminUser(account)
+        ? [{key: "/developer-requests", label: i18next.t("user:Developer requests")}]
+        : []),
       {key: "/invitations", label: i18next.t("general:Invitations")},
     ],
   });
