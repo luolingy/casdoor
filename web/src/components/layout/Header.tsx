@@ -1,7 +1,7 @@
 import * as React from "react";
 import i18next from "i18next";
 import * as Cookie from "cookie";
-import {ChevronDown, LogOut, Settings} from "lucide-react";
+import {BadgeCheck, ChevronDown, LogOut, Settings, UserCog} from "lucide-react";
 import {useLocation, useNavigate} from "react-router-dom";
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {SidebarTrigger} from "@/components/ui/sidebar";
@@ -29,10 +29,11 @@ import * as UserBackend from "@/backend/UserBackend";
 import * as Setting from "@/lib/setting";
 
 export function Header({onOpenPalette}: {onOpenPalette: () => void}) {
-  const {account} = useAccount();
+  const {account, reload: reloadAccount} = useAccount();
   const navigate = useNavigate();
   const location = useLocation();
   const [organization, setOrganizationState] = React.useState(() => Setting.getOrganization());
+  const [requestingDeveloper, setRequestingDeveloper] = React.useState(false);
   const logout = useLogout();
   const accountMenu = useHoverMenu();
 
@@ -62,6 +63,21 @@ export function Header({onOpenPalette}: {onOpenPalette: () => void}) {
 
   const avatarUrl = Setting.getEffectiveAvatarUrl(account);
   const showOrganizationSelect = Setting.isAdminUser(account) && !location.pathname.startsWith("/trees");
+  // the developer role is a membership of a real organization; built-in users are the global
+  // admins, and they create applications without asking anybody
+  const showDeveloperEntry = account.owner !== "built-in" && !Setting.isAdminUser(account);
+  const developerPending = account.developerRequest === "Pending";
+  const requestDeveloper = () => {
+    setRequestingDeveloper(true);
+    UserBackend.requestDeveloper().then((res: any) => {
+      if (res.status === "ok") {
+        Setting.showMessage("success", i18next.t("user:Your request has been sent to the admin"));
+        reloadAccount();
+      } else {
+        Setting.showMessage("error", res.msg);
+      }
+    }).finally(() => setRequestingDeveloper(false));
+  };
 
   return (
     <header className="app-header sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -115,6 +131,22 @@ export function Header({onOpenPalette}: {onOpenPalette: () => void}) {
               <Settings />
               {i18next.t("account:My Account")}
             </DropdownMenuItem>
+            {/* the role is granted by the organization admin, see the Developer block on /account */}
+            {showDeveloperEntry ? (
+              <DropdownMenuItem
+                disabled={requestingDeveloper || account.isDeveloper || developerPending}
+                onSelect={requestDeveloper}
+              >
+                {account.isDeveloper || developerPending ? <BadgeCheck /> : <UserCog />}
+                <span className="truncate">
+                  {account.isDeveloper
+                    ? i18next.t("user:Developer")
+                    : developerPending
+                      ? i18next.t("user:Waiting for approval")
+                      : i18next.t("user:Request to become a developer")}
+                </span>
+              </DropdownMenuItem>
+            ) : null}
             <CloudMenuItem />
             {impersonating ? (
               <DropdownMenuItem onSelect={exitImpersonation}>
